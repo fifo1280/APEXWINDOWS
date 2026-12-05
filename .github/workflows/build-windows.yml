@@ -1,0 +1,33 @@
+name: Build Windows
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build EXE
+        run: |
+          if (Test-Path build) { Remove-Item -Recurse -Force build }
+          if (Test-Path dist) { Remove-Item -Recurse -Force dist }
+          python -m PyInstaller --noconfirm --clean --windowed --name APEX `
+            --collect-all reportlab `
+            --collect-submodules pygame `
+            --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFont `
+            --add-data "apexsim;apexsim" `
+            --add-data "tools;tools" `
+            --add-data "web;web" `
+            --add-data "assets;assets" `
+            --add-data "data;data" `
+            app.py
+      - name: Zip
+        run: Compress-Archive -Path dist/APEX/* -DestinationPath dist/APEX-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APEX-Windows
+          path: dist/APEX-Windows.zip
