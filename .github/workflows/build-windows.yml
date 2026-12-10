@@ -31,3 +31,4 @@ jobs:
         with:
           name: APEX-Windows
           path: dist/APEX-Windows.zip
+          retention-days: 3
